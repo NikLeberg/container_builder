@@ -26,6 +26,7 @@ RUN <<EOF
         git \
         wget \
         gpg \
+        gcc \
         automake \
         autoconf \
         check \
