@@ -8,7 +8,7 @@ This container ships a containerized version of `nvc` - _VHDL compiler and simul
 | Tag(s) | NVC Version | Release Date | LLVM Version | Note |
 |-----------------|--------|------------|----|---|
 | `master`        | master | -          | 20 | Uses upstream nvc git master branch at time of build and may be unstable. |
-| `1.23` `latest` | 1.23.0 | 2026-09-19 | 20 | - |
+| `1.23` `latest` | 1.23.1 | 2026-10-28 | 20 | - |
 | `1.22`          | 1.22.1 | 2026-08-01 | 20 | - |
 | `1.21`          | 1.21.1 | 2026-06-20 | 20 | - |
 | `1.20`          | 1.20.1 | 2026-04-22 | 20 | - |

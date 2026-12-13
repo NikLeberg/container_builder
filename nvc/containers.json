@@ -6,7 +6,7 @@
             "latest"
         ],
         "args": [
-            "NVC_VERSION=1.23.0"
+            "NVC_VERSION=1.23.1"
         ],
         "testScript": "tests.sh"
     },
