@@ -157,8 +157,8 @@ RUN <<EOF
         tcl
     ## GHDL
     apt-get -q -y install \
-        libgnat-13 \
-        libllvm18
+        libgnat-14 \
+        libllvm21
     ## sby
     apt-get -q -y install \
         python3 \
