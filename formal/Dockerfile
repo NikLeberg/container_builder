@@ -2,7 +2,6 @@ FROM ubuntu:26.04 AS builder
 
 ARG YOSYS_VERSION=v0.64
 ARG GHDL_VERSION=v6.0.0
-ARG PLUGIN_VERSION=9aba9af
 ARG SBY_VERSION=v0.64
 ARG Z3_VERSION=4.16.0
 ARG Z3_GLIBC_VERSION=2.39
@@ -101,9 +100,8 @@ EOF
 ARG PLUGIN_GIT_URL=https://github.com/ghdl/ghdl-yosys-plugin.git
 RUN <<EOF
     set -e
-    git clone $PLUGIN_GIT_URL
+    git clone $PLUGIN_GIT_URL -b ghdl-$GHDL_VERSION --depth 1
     cd ghdl-yosys-plugin
-    git reset $PLUGIN_VERSION --hard
     make GHDL=/opt/ghdl/bin/ghdl YOSYS_CONFIG=/opt/yosys/bin/yosys-config CFLAGS="-I /opt/yosys/share/yosys/include"
     mkdir -p /opt/plugin/usr/local/share/yosys/plugins/
     cp ghdl.so /opt/plugin/usr/local/share/yosys/plugins/ghdl.so
