@@ -20,15 +20,19 @@ RUN <<EOF
     apt-get -q -y update
     ## yosys
     apt-get -q -y install \
-        build-essential \
+        make \
+        cmake \
         bison \
         flex \
         gawk \
         pkg-config \
         libreadline-dev \
         zlib1g-dev \
+        libffi-dev \
+        libfl-dev \
         tcl-dev \
         clang \
+        lld \
         git
     ## GHDL
     apt-get -q -y install \
@@ -71,9 +75,9 @@ RUN <<EOF
     git clone $YOSYS_GIT_URL -b $YOSYS_VERSION --depth 1 \
         --recurse-submodules --shallow-submodules
     cd yosys
-    make config-clang
-    make -j $(nproc)
-    make DESTDIR=/opt/yosys install
+    cmake --preset lto
+    cmake --build build-lto --config Release --parallel $(nproc)
+    cmake --install build-lto --prefix /opt/yosys --strip
 EOF
 
 # Build GHDL from source.
@@ -100,7 +104,7 @@ RUN <<EOF
     git clone $PLUGIN_GIT_URL
     cd ghdl-yosys-plugin
     git reset $PLUGIN_VERSION --hard
-    make GHDL=/opt/ghdl/bin/ghdl YOSYS_CONFIG=/opt/yosys/usr/local/bin/yosys-config CFLAGS="-I /opt/yosys/usr/local/share/yosys/include"
+    make GHDL=/opt/ghdl/bin/ghdl YOSYS_CONFIG=/opt/yosys/bin/yosys-config CFLAGS="-I /opt/yosys/share/yosys/include"
     mkdir -p /opt/plugin/usr/local/share/yosys/plugins/
     cp ghdl.so /opt/plugin/usr/local/share/yosys/plugins/ghdl.so
 EOF
@@ -172,7 +176,7 @@ RUN <<EOF
     rm -rf /var/lib/apt/lists/*
 EOF
 
-COPY --from=builder /opt/yosys/ /
+COPY --from=builder /opt/yosys/ /usr/local
 COPY --from=builder /opt/ghdl/ /usr
 COPY --from=builder /opt/plugin/ /
 COPY --from=builder /opt/sby/ /
