@@ -13,6 +13,7 @@
             "Z3_GLIBC_VERSION=2.43",
             "Z3_SHA=fad139a681b8cbf5bb3a26e910238235b4a7a6e4dff592e76dc15321f128740e",
             "YICES2_VERSION=yices-2.8.0"
-        ]
+        ],
+        "testScript": "tests.sh"
     }
 ]
