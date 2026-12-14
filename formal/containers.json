@@ -2,32 +2,17 @@
     {
         "name": "formal",
         "tags": [
-            "2026-05-09",
+            "2026-12-13",
             "latest"
         ],
         "args": [
-            "YOSYS_VERSION=v0.64",
-            "GHDL_VERSION=v6.0.0",
-            "PLUGIN_VERSION=07a30ed",
-            "SBY_VERSION=v0.64",
-            "Z3_VERSION=4.16.0",
-            "Z3_GLIBC_VERSION=2.39",
-            "Z3_SHA=5e79b6995c6d73b9284c30f5878c89244781e376",
-            "YICES2_VERSION=yices-2.7.0"
-        ]
-    },
-    {
-        "name": "formal",
-        "tags": "2026-03-09",
-        "args": [
-            "YOSYS_VERSION=v0.63",
-            "GHDL_VERSION=v6.0.0",
-            "PLUGIN_VERSION=07a30ed",
-            "SBY_VERSION=v0.63",
-            "Z3_VERSION=4.16.0",
-            "Z3_GLIBC_VERSION=2.39",
-            "Z3_SHA=5e79b6995c6d73b9284c30f5878c89244781e376",
-            "YICES2_VERSION=yices-2.7.0"
+            "YOSYS_VERSION=v0.71",
+            "GHDL_VERSION=v6.1.0",
+            "SBY_VERSION=v0.71",
+            "Z3_VERSION=5.5.0",
+            "Z3_GLIBC_VERSION=2.43",
+            "Z3_SHA=fad139a681b8cbf5bb3a26e910238235b4a7a6e4dff592e76dc15321f128740e",
+            "YICES2_VERSION=yices-2.8.0"
         ]
     }
 ]
