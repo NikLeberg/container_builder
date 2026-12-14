@@ -1,13 +1,12 @@
 FROM ubuntu:26.04 AS builder
 
-ARG YOSYS_VERSION=v0.64
-ARG GHDL_VERSION=v6.0.0
-ARG PLUGIN_VERSION=9aba9af
-ARG SBY_VERSION=v0.64
-ARG Z3_VERSION=4.16.0
-ARG Z3_GLIBC_VERSION=2.39
-ARG Z3_SHA=5e79b6995c6d73b9284c30f5878c89244781e376
-ARG YICES2_VERSION=yices-2.7.0
+ARG YOSYS_VERSION=v0.71
+ARG GHDL_VERSION=v6.1.0
+ARG SBY_VERSION=v0.71
+ARG Z3_VERSION=5.5.0
+ARG Z3_GLIBC_VERSION=2.43
+ARG Z3_SHA=fad139a681b8cbf5bb3a26e910238235b4a7a6e4dff592e76dc15321f128740e
+ARG YICES2_VERSION=yices-2.8.0
 
 ARG DEBIAN_FRONTEND=noninteractive
 ENV LANG=C.UTF-8 \
@@ -20,15 +19,19 @@ RUN <<EOF
     apt-get -q -y update
     ## yosys
     apt-get -q -y install \
-        build-essential \
+        make \
+        cmake \
         bison \
         flex \
         gawk \
         pkg-config \
         libreadline-dev \
         zlib1g-dev \
+        libffi-dev \
+        libfl-dev \
         tcl-dev \
         clang \
+        lld \
         git
     ## GHDL
     apt-get -q -y install \
@@ -71,9 +74,9 @@ RUN <<EOF
     git clone $YOSYS_GIT_URL -b $YOSYS_VERSION --depth 1 \
         --recurse-submodules --shallow-submodules
     cd yosys
-    make config-clang
-    make -j $(nproc)
-    make DESTDIR=/opt/yosys install
+    cmake --preset lto
+    cmake --build build-lto --config Release --parallel $(nproc)
+    cmake --install build-lto --prefix /opt/yosys --strip
 EOF
 
 # Build GHDL from source.
@@ -97,10 +100,9 @@ EOF
 ARG PLUGIN_GIT_URL=https://github.com/ghdl/ghdl-yosys-plugin.git
 RUN <<EOF
     set -e
-    git clone $PLUGIN_GIT_URL
+    git clone $PLUGIN_GIT_URL -b ghdl-$GHDL_VERSION --depth 1
     cd ghdl-yosys-plugin
-    git reset $PLUGIN_VERSION --hard
-    make GHDL=/opt/ghdl/bin/ghdl YOSYS_CONFIG=/opt/yosys/usr/local/bin/yosys-config CFLAGS="-I /opt/yosys/usr/local/share/yosys/include"
+    make GHDL=/opt/ghdl/bin/ghdl YOSYS_CONFIG=/opt/yosys/bin/yosys-config CFLAGS="-I /opt/yosys/share/yosys/include"
     mkdir -p /opt/plugin/usr/local/share/yosys/plugins/
     cp ghdl.so /opt/plugin/usr/local/share/yosys/plugins/ghdl.so
 EOF
@@ -119,7 +121,7 @@ ARG Z3_RELEASE_URL=https://github.com/Z3Prover/z3/releases/download/z3-$Z3_VERSI
 RUN <<EOF
     set -e
     wget --progress=dot:giga $Z3_RELEASE_URL -O z3.zip
-    echo "$Z3_SHA *z3.zip" | sha1sum --check --strict -
+    echo "$Z3_SHA *z3.zip" | sha256sum --check --strict -
     unzip z3.zip -d /opt/z3
     mv /opt/z3/z3-*/* /opt/z3/
     rm -r /opt/z3/z3-*
@@ -155,8 +157,8 @@ RUN <<EOF
         tcl
     ## GHDL
     apt-get -q -y install \
-        libgnat-13 \
-        libllvm18
+        libgnat-14 \
+        libllvm21
     ## sby
     apt-get -q -y install \
         python3 \
@@ -172,7 +174,7 @@ RUN <<EOF
     rm -rf /var/lib/apt/lists/*
 EOF
 
-COPY --from=builder /opt/yosys/ /
+COPY --from=builder /opt/yosys/ /usr/local
 COPY --from=builder /opt/ghdl/ /usr
 COPY --from=builder /opt/plugin/ /
 COPY --from=builder /opt/sby/ /
