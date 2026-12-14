@@ -5,7 +5,7 @@ ARG GHDL_VERSION=v6.0.0
 ARG SBY_VERSION=v0.64
 ARG Z3_VERSION=4.16.0
 ARG Z3_GLIBC_VERSION=2.39
-ARG Z3_SHA=5e79b6995c6d73b9284c30f5878c89244781e376
+ARG Z3_SHA=7288c49a5bd6dbafd7b0b0d1f65956b91672da24b08f09242919af159be3418e
 ARG YICES2_VERSION=yices-2.7.0
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -121,7 +121,7 @@ ARG Z3_RELEASE_URL=https://github.com/Z3Prover/z3/releases/download/z3-$Z3_VERSI
 RUN <<EOF
     set -e
     wget --progress=dot:giga $Z3_RELEASE_URL -O z3.zip
-    echo "$Z3_SHA *z3.zip" | sha1sum --check --strict -
+    echo "$Z3_SHA *z3.zip" | sha256sum --check --strict -
     unzip z3.zip -d /opt/z3
     mv /opt/z3/z3-*/* /opt/z3/
     rm -r /opt/z3/z3-*
