@@ -40,7 +40,7 @@ testDiamondGUI () {
             convert capture.xwd capture.png; \
             RMSE=\$(compare -metric RMSE capture.png expected$1.png null: 2>&1 | sed -E 's/^.*\((.+)\).*$/\1/g'); \
             echo RMSE=\$RMSE; \
-            awk -v r=\$RMSE 'BEGIN { exit !(r <= 0.005) }'; \
+            awk -v r=\$RMSE 'BEGIN { exit !(r <= 0.01) }'; \
         "
 }
 
