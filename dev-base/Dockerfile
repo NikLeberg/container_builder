@@ -25,8 +25,7 @@ RUN <<EOF
     rm -rf /var/lib/apt/lists/*
 EOF
 
-# Docker-outside-of-Docker (DooD)
-# requires "-v /var/run/docker.sock:/var/run/docker.sock" on run
+# Install docker CLI for Docker-outside-of-Docker (DooD)
 RUN <<EOF
     set -e
     apt-get -q -y update && apt-get -q -y install --no-install-recommends \
@@ -41,6 +40,26 @@ RUN <<EOF
     apt-get clean
     rm -rf /var/lib/apt/lists/*
 EOF
+
+# To make the docker CLI successfully connect to the host's docker.socket we
+# need to mount the docker.socket into the container on "docker run" with:
+#  - `-v /var/run/docker.sock:/var/run/docker.sock`
+# But this socket is only accessible as root or as user in the docker group.
+# Therefore we need to either:
+#  - force this container to run as root with: `-u root`, or
+#  - add the docker group to the container by extending the run command with
+#    `--group-add=<GID>`, what GID to set can be read by running (on the host)
+#    `stat -c %g /var/run/docker.sock`.
+# As a third option, the following groupadd + label automates the socket mount
+# and GID setup if this container is used as VSCode devcontainer. See:
+# https://github.com/devcontainers/spec/blob/main/docs/specs/image-metadata.md
+RUN groupadd --system --users $USERNAME docker
+LABEL devcontainer.metadata='[{ \
+    "containerUser": "root", \
+    "remoteUser": "'$USERNAME'", \
+    "mounts": ["type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock"], \
+    "entrypoint": "groupmod -o -g $(stat -c %g /var/run/docker.sock) docker" \
+}]'
 
 USER $USERNAME
 WORKDIR $USERHOME

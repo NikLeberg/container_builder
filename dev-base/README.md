@@ -9,46 +9,42 @@ Targets for the devcontainer are GitHub Codespaces and VSCode (Linux or Windows 
 
 
 ## Usage
-The image is meant to be used in a [`devcontainer.json`](https://containers.dev/implementors/json_reference/) file. The minimal example could look something like this:
+The image is meant to be used in a [`devcontainer.json`](https://containers.dev/implementors/json_reference/) file. The minimal example simply is:
 
 ```json
 {
-    "image": "ghcr.io/nikleberg/dev-base:2.0",
-    "runArgs": [
-        // forward docker socket to allow Docker-outside-of-Docker (DooD)
-        "--volume=/var/run/docker.sock:/var/run/docker.sock"
-    ]
+    "image": "ghcr.io/nikleberg/dev-base"
 }
 ```
 
+Under the hood VSCode automatically merges the above JSON with the JSON snipped from the [`devcontainer.metadata`](https://github.com/devcontainers/spec/blob/main/docs/specs/image-metadata.md) dockerfile label. This effectively instructs your VSCode to forward `/var/run/docker.sock` into the container and remaps the docker group GID to match your host's docker group.
+
 Forwarding the docker socket is required for the _Docker-outside-of-Docker (DooD)_ functionality to work. This is what allows you to spin-up additional tools in on-needed containers from within this basic container. Re-using the docker installation on the host allows to reduce resource usage and improve performance.
 
-> Alternatively you could also start a fully fledged Docker installation within a container. This would be called _Docker inside of Docker (DinD)_ but it is not supported here.
+> Alternatively you could also start a fully fledged Docker installation within a container. This would be called _Docker inside of Docker (DinD)_ but this is not what we want to do here.
 
 I recommend adding `name: xyz` as key and setting a hostname with `--hostname xyz` for ease of use (and getting rid of cryptic SHAs in our environments). With those a `devcontainer.json` file would look as follows:
 
 ```json
 {
     "name": "${localWorkspaceFolderBasename}",
-    "image": "ghcr.io/nikleberg/dev-base:2.0",
+    "image": "ghcr.io/nikleberg/dev-base",
     "runArgs": [
         // set a human friendly machine name for the container
-        "--hostname=${localWorkspaceFolderBasename}",
-        // forward docker socket to allow Docker-outside-of-Docker (DooD)
-        "--volume=/var/run/docker.sock:/var/run/docker.sock"
+        "--hostname=${localWorkspaceFolderBasename}"
     ]
 }
 ```
 
 The `${localWorkspaceFolderBasename}` variable is expanded by VSCode to the name of the opened folder. I.e. if you have a project with `<project_name>/.devcontainer/devcontainer.json` (or `<project_name>/devcontainer.json`) the started container will be named `<project_name>`.
 
-A more fully-fledged `devcontainer.json` that is using this image can be seen in my other project [neorv32_soc](https://github.com/NikLeberg/neorv32_soc/blob/main/.devcontainer/devcontainer.json).
+A more fully-fledged `devcontainer.json` that is using this image can be seen in my other project [float_synth](https://github.com/NikLeberg/float_synth/blob/main/.devcontainer/devcontainer.json).
 
 
 ### Alternative, _the CLI way_
 If you do not want to use _devcontainers_ or simply prefer to work from the CLI, then you may also just start a container with:
 ```bash
-docker run --volume=/var/run/docker.sock:/var/run/docker.sock ghcr.io/nikleberg/dev-base
+docker run --user=root --volume=/var/run/docker.sock:/var/run/docker.sock ghcr.io/nikleberg/dev-base
 ```
 Note that this use-case is not tested. There might be some magic that VSCode and _devcontainers_ does behind the scenes to enable the desired functionality of this image that a simply started container does not provide...
 
@@ -59,10 +55,9 @@ The main goal of this image is to enable the use of additional tools, packaged i
 I.e. inside the base container another tool specific container can be started with `docker run <tool_image>`.
 
 For this to work some things have to be aligned:
- 1. DooD functionality i.e. the docker socket must be available (this is fulfilled with the above mentioned `--volume` argument)
- 2. The Dockerfile of the self-contained tool has to set [`ENTRYPOINT`](https://docs.docker.com/engine/reference/builder/#entrypoint) and [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd).
- 3. Only resources (files, folders, devices, etc.) from the host can be accessed/mapped directly. When the base container and the additional tool container need to share resources this needs to be done via the host or via shared volumes.
- 4. (optional) Setup of alias command(s) in base container that automatically spawn the tool container when needed.
+ 1. The Dockerfile of the self-contained tool has to set [`ENTRYPOINT`](https://docs.docker.com/engine/reference/builder/#entrypoint) and [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd).
+ 2. Only resources (files, folders, devices, etc.) from the host can be accessed/mapped directly. When the base container and the additional tool container need to share resources this needs to be done via the host or via shared volumes.
+ 3. (optional) Setup of alias command(s) in base container that automatically spawn the tool container when needed.
 
 
 ### Dockerfile #1
@@ -115,10 +110,9 @@ Some tools may want to access the GUI. For this the X11 socket can simply be for
 
 
 ## Example
-I constructed this mainly for my own use-case in project [`neorv32_soc`](https://github.com/NikLeberg/neorv32_soc). There you will find a complete example of how this all comes together:
- - The [`devcontainer.json`](https://github.com/NikLeberg/neorv32_soc/blob/main/.devcontainer/devcontainer.json) that uses this `dev-base` image.
- - The [.env](https://github.com/NikLeberg/neorv32_soc/blob/main/.devcontainer/.env) that defines the environment and aliases for the different tools.
- - The [`tasks.json`](https://github.com/NikLeberg/neorv32_soc/blob/main/.VSCode/tasks.json) that installs the aliases via `BASH_ENV` and uses the containerized tools in many tasks.
+I constructed this mainly for my own use-case in project [`float_synth`](https://github.com/NikLeberg/float_synth). There you will find a complete example of how this all comes together:
+ - The [`devcontainer.json`](https://github.com/NikLeberg/float_synth/blob/main/.devcontainer/devcontainer.json) that uses this `dev-base` image.
+ - The [.env](https://github.com/NikLeberg/float_synth/blob/main/.devcontainer/.env) that defines the environment and aliases for the different tools.
 
 
 ## License
